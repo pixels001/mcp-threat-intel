@@ -1,0 +1,85 @@
+# Threat Intelligence Report: {{ title }}
+
+<span style="background:{{ risk_color }};color:#fff;padding:3px 12px;border-radius:10px;
+font-weight:bold;">RISK: {{ risk_level }}</span>
+&nbsp;&nbsp;*{{ risk_reason }}*
+
+**Generated:** {{ generated_at }}  |  **Report ID:** {{ report_id }}
+
+## Executive Summary
+
+{{ summary }}
+
+{% if context %}
+**Observed behavior:** {{ context }}
+{% endif %}
+
+## Key Metrics
+
+| Indicators Checked | Malicious/Suspicious | CVEs Reviewed | Critical/High CVEs | In CISA KEV |
+|---|---|---|---|---|
+| {{ metrics.total_iocs }} | {{ metrics.bad_iocs }} | {{ metrics.total_cves }} | {{ metrics.severe_cves }} | {{ metrics.kev_count }} |
+
+## Findings
+
+*Sorted most severe first.*
+
+| Indicator | Type | Overall Verdict | Disagreement | Notes |
+|---|---|---|---|---|
+{% for e in ioc_entries -%}
+| {{ e.indicator }} | {{ e.ioc_type }} | {{ e.overall_badge }} | {{ "⚠ yes" if e.sources_disagree else "no" }} | {{ e.notes }} |
+{% endfor %}
+
+{% if cve_entries %}
+## Vulnerabilities
+
+*Sorted most severe first.*
+
+| CVE ID | Severity | CVSS | Priority | KEV | Description |
+|---|---|---|---|---|---|
+{% for c in cve_entries -%}
+| {{ c.cve_id }} | {{ c.severity_badge }} | {{ c.cvss_score if c.cvss_score is not none else "n/a" }} | {{ c.priority_badge }} | {{ "yes" if c.in_kev else "no" }} | {{ c.description }} |
+{% endfor %}
+{% endif %}
+
+{% if correlation.shared_countries or correlation.shared_networks %}
+## Correlation
+
+{% for country, n in correlation.shared_countries.items() -%}
+- {{ n }} indicators share country **{{ country }}**
+{% endfor -%}
+{% for net, n in correlation.shared_networks.items() -%}
+- {{ n }} indicators share network **{{ net }}**
+{% endfor %}
+{% endif %}
+
+{% if attack_links %}
+## Possible ATT&CK Techniques
+
+*Heuristic suggestions, not attribution. Each technique is listed once with every CVE or indicator that mapped to it.*
+
+| Technique | Name | Related To | Basis |
+|---|---|---|---|
+{% for l in attack_links -%}
+| {{ l.technique_id }} | {{ l.technique_name }} | {{ l.related_to | join(", ") }} | {{ l.basis }} |
+{% endfor %}
+{% endif %}
+
+## Recommended Actions
+
+{% for action in recommended_actions -%}
+{{ loop.index }}. {{ action }}
+{% endfor %}
+
+## Limitations
+
+- Results are point-in-time; reputations and vulnerability scores can change.
+- ATT&CK mappings are keyword- and rule-based suggestions, not confirmed attribution.
+- Risk level ({{ risk_level }}) is a documented heuristic rule, not a vendor standard — see docs://methodology.
+{% for err in source_errors -%}
+- {{ err }}
+{% endfor %}
+
+---
+*Generated automatically by the threat-intel MCP server. See docs://methodology for scoring details.
+Report ID {{ report_id }} corresponds to entries in logs/audit.jsonl.*

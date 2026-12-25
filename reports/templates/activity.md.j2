@@ -1,0 +1,36 @@
+# Server Activity Report
+
+**Generated:** {{ generated_at }}
+**Window:** last {{ window_hours }} hours ({{ total_calls }} tool calls)
+
+## Call volume by tool
+
+| Tool | Calls | Rejected | Errors |
+|---|---|---|---|
+{% for t in tools -%}
+| {{ t.name }} | {{ t.calls }} | {{ t.rejected }} | {{ t.errors }} |
+{% endfor %}
+
+## Cache performance
+
+- Source lookups: {{ cache_total }}
+- Served from cache: {{ cache_hits }} ({{ cache_rate }}%)
+
+## Indicators investigated
+
+{% for ind in recent_indicators -%}
+- `{{ ind.indicator }}` via {{ ind.tool }} at {{ ind.timestamp }}
+{% endfor %}
+
+## Notable findings
+
+{% if notable %}
+{% for n in notable -%}
+- **{{ n.indicator }}**: {{ n.detail }}
+{% endfor %}
+{% else %}
+No malicious or suspicious verdicts in this window.
+{% endif %}
+
+---
+*Generated automatically by the threat-intel MCP server from logs/audit.jsonl.*

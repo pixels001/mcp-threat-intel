@@ -1,0 +1,16 @@
+venv/
+.git/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+requirements-dev.txt
+data/raw/
+data/cache.db
+data/cache.db.bak
+data/kev.json
+logs/
+output/
